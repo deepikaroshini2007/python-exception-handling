@@ -1,72 +1,73 @@
 class InvalidPINError(Exception):
-pass
+    pass
 
 class AccountBlockedError(Exception):
-pass
+    pass
+
 
 class ATM:
-def __init__(self, name, pin, balance):
-self.name = name
-self.pin = pin
-self.balance = balance
-self.attempts = 0
+    def __init__(self, name, pin, balance):
+        self.name = name
+        self.pin = pin
+        self.balance = balance
+        self.attempts = 0
 
-def verify_pin(self, entered_pin):
-try:
-if self.attempts == 3:
-raise AccountBlockedError
+    def verify_pin(self, entered_pin):
+        try:
+            if self.attempts == 3:
+                raise AccountBlockedError
 
-if entered_pin != self.pin:
-self.attempts += 1
-raise InvalidPINError
+            if entered_pin != self.pin:
+                self.attempts += 1
+                raise InvalidPINError
 
-print(&quot;PIN Verified Successfully&quot;)
-self.attempts = 0
-return True
+            print("PIN Verified Successfully")
+            self.attempts = 0
+            return True
 
-except InvalidPINError:
+        except InvalidPINError:
+            print("Incorrect PIN")
+            return False
 
-print(&quot;Incorrect PIN&quot;)
-return False
+        except AccountBlockedError:
+            print("Account Blocked")
+            return False
 
-except AccountBlockedError:
-print(&quot;Account Blocked&quot;)
-return False
+    def withdraw(self, amount):
+        try:
+            if self.attempts == 3:
+                raise AccountBlockedError
 
-def withdraw(self, amount):
-try:
-if self.attempts == 3:
-raise AccountBlockedError
+            if amount > self.balance:
+                print("Insufficient Balance")
+            else:
+                self.balance -= amount
+                print("Amount Withdrawn:", amount)
+                print("Remaining Balance:", self.balance)
 
-if amount &gt; self.balance:
-print(&quot;Insufficient Balance&quot;)
-else:
-self.balance -= amount
-print(&quot;Amount Withdrawn:&quot;, amount)
-print(&quot;Remaining Balance:&quot;, self.balance)
+        except AccountBlockedError:
+            print("Account Blocked")
 
-except AccountBlockedError:
-print(&quot;Account Blocked&quot;)
 
-name = input(&quot;Enter Name: &quot;)
-pin = int(input(&quot;Set PIN: &quot;))
-balance = float(input(&quot;Enter Balance: &quot;))
+name = input("Enter Name: ")
+pin = int(input("Set PIN: "))
+balance = float(input("Enter Balance: "))
 
 user = ATM(name, pin, balance)
 
 count = 0
-while count &lt; 3:
+while count < 3:
+    entered_pin = int(input("Enter PIN: "))
 
-entered_pin = int(input(&quot;Enter PIN: &quot;))
+    if user.verify_pin(entered_pin):
+        choice = input("Do you want to withdraw? (yes/no): ")
+        if choice.lower() == "yes":
+            amount = float(input("Enter amount: "))
+            user.withdraw(amount)
+        break
 
-if user.verify_pin(entered_pin):
-choice = input(&quot;Do you want to withdraw? (yes/no): &quot;)
-if choice.lower() == &quot;yes&quot;:
-amount = float(input(&quot;Enter amount: &quot;))
-user.withdraw(amount)
-break
+    count += 1
 
-count += 1
 
 if user.attempts == 3:
-print(&quot;Account Blocked&quot;)
+    print("Account Blocked")
